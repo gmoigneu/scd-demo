@@ -1,0 +1,13 @@
+# Local gates. The agent's only path to shipping is a commit; these run on every
+# one. Enforcement lives in the environment, not in a prompt the model can ignore.
+# Success is silent. Failure is verbose — and blocks the commit.
+grumphp:
+    tasks:
+        phplint: ~
+        phpstan:
+            configuration: phpstan.neon
+        deptrac:
+            depfile: deptrac.yaml
+        phpunit: ~
+    # Practical note for the slide: full PHPUnit/PHPStan in pre-commit can be slow;
+    # many teams keep the fast checks here and move full test runs to pre-push.

@@ -1,0 +1,22 @@
+# Architectural integrity, enforced. "You don't keep finding N+1s — you prevent them."
+# A Controller that reaches straight into a Repository is rejected here, in CI,
+# before a human ever reviews the diff.  Run: vendor/bin/deptrac analyse
+deptrac:
+  paths:
+    - ./src
+  layers:
+    - name: Controller
+      collectors:
+        - { type: classLike, value: .*\\Controller\\.* }
+    - name: Service
+      collectors:
+        - { type: classLike, value: .*\\Service\\.* }
+    - name: Repository
+      collectors:
+        - { type: classLike, value: .*\\Repository\\.* }
+  ruleset:
+    Controller:
+      - Service          # a Controller may call a Service …
+    Service:
+      - Repository       # … only a Service may touch a Repository
+    Repository: ~        # a Repository depends on nothing above it

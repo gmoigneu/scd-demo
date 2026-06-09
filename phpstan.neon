@@ -1,0 +1,18 @@
+# Static analysis. In a real Shopware project, uncomment the include below to
+# pull in shopware/phpstan-shopware — which ships NoEntityRepositoryInLoopRule,
+# the literal "no DB call in a loop" (N+1) architectural rule the talk describes.
+# https://github.com/shopware/phpstan-shopware
+#
+# In THIS demo repo (no booted Shopware kernel) we run plain PHPStan so the gate
+# produces a real green/red locally; Deptrac carries the architectural red.
+parameters:
+    level: 8
+    paths:
+        - src
+
+# --- Real Shopware project would add: ---
+# includes:
+#     - vendor/shopware/phpstan-shopware/rules.neon
+# rules:
+#     - Shopware\PhpStanRules\Rule\NoEntityRepositoryInLoopRule   # forbids N+1
+#     - Shopware\PhpStanRules\Rule\NoSuperglobalsRule

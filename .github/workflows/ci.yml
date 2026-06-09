@@ -1,0 +1,40 @@
+# The harness, in CI. Agent-opened PRs go through the exact same gates as humans.
+# Success is silent; a failure is loud and blocks the merge.
+name: harness
+
+on: [push, pull_request]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+      - run: composer install --no-interaction --no-progress
+
+      - name: Types (PHPStan)
+        run: vendor/bin/phpstan analyse src
+
+      - name: Architecture (Deptrac)        # red on Controller → Repository
+        run: vendor/bin/deptrac analyse --fail-on-uncovered
+
+      - name: Unit tests (PHPUnit)
+        run: vendor/bin/phpunit
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - name: E2E proof (Playwright / ATS)
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4    # the video that gates human review
+        if: always()
+        with:
+          name: e2e-proof
+          path: test-results/**/*.webm
